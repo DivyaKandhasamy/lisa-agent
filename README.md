@@ -81,3 +81,5 @@ UNAVAILABLE_WINDOWS=DAILY:22:00-06:00,MON:09:00-17:00,TUE:09:00-17:00
 - `npm run start` builds and runs the app.
 - Do not commit your `.env` credentials.
 
+## Redirect URI 
+https://developers.google.com/oauthplayground

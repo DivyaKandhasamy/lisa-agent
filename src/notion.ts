@@ -14,6 +14,7 @@ export async function fetchRawTasks(): Promise<RawTask[]> {
       let text = '';
       if (block.type === 'to_do') text = block.to_do.rich_text.map(t => t.plain_text).join('');
       else if (block.type === 'bulleted_list_item') text = block.bulleted_list_item.rich_text.map(t => t.plain_text).join('');
+      else if (block.type === 'numbered_list_item') text = block.numbered_list_item.rich_text.map(t => t.plain_text).join('');
       else if (block.type === 'paragraph') text = block.paragraph.rich_text.map(t => t.plain_text).join('');
       text = text.trim();
       if (text) {

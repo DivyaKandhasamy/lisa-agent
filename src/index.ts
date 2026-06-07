@@ -49,35 +49,35 @@ async function run() {
 
   console.log(`Available free capacity after unavailable hours + busy calendar blocks: ${rawTotalFreeHours.toFixed(2)}h. Buffer: ${CONFIG.WEEKLY_BUFFER_HOURS}h. Usable Capacity: ${effectiveCapacityHours.toFixed(2)}h.`);
 
-  // // Step 3: Run Gemini to cross-evaluate inputs against calculated capacity profiles
-  // const decisionMatrix = await prioritizeAndNormalizeTasks(rawTasks, effectiveCapacityHours);
-  // console.log('Gemini optimization selected:', JSON.stringify(decisionMatrix.selectedTasks, null, 2));
-  // console.log('Gemini optimization dropped entirely:', JSON.stringify(decisionMatrix.rejectedTasks, null, 2));
+  // Step 3: Run Gemini to cross-evaluate inputs against calculated capacity profiles
+  const decisionMatrix = await prioritizeAndNormalizeTasks(rawTasks, effectiveCapacityHours);
+  console.log('Gemini optimization selected:', JSON.stringify(decisionMatrix.selectedTasks, null, 2));
+  console.log('Gemini optimization dropped entirely:', JSON.stringify(decisionMatrix.rejectedTasks, null, 2));
 
-  // if (decisionMatrix.selectedTasks.length === 0) {
-  //   console.log('No items approved for execution by prioritization layers.');
-  //   return;
-  // }
+  if (decisionMatrix.selectedTasks.length === 0) {
+    console.log('No items approved for execution by prioritization layers.');
+    return;
+  }
 
-  // // Step 4: Run the Deterministic Scheduler
-  // const schedulingResult = scheduleTasksDeterministic(decisionMatrix.selectedTasks, availableSlots);
-  // if (!schedulingResult) {
-  //   throw new Error('CRITICAL ENGINE ABORT: Validated batch layout failed allocation inside physical timeframe windows.');
-  // }
+  // Step 4: Run the Deterministic Scheduler
+  const schedulingResult = scheduleTasksDeterministic(decisionMatrix.selectedTasks, availableSlots);
+  if (!schedulingResult) {
+    throw new Error('CRITICAL ENGINE ABORT: Validated batch layout failed allocation inside physical timeframe windows.');
+  }
 
-  // // Step 5: Write back updates to systems (Calendar & Notion updates executed atomically per task)
-  // console.log(`Commitment phase: Writing ${schedulingResult.scheduledEvents.length} instances to target calendar...`);
-  // for (const event of schedulingResult.scheduledEvents) {
-  //   await createCalendarEvent(event.name, event.start, event.end);
-  // }
+  // Step 5: Write back updates to systems (Calendar & Notion updates executed atomically per task)
+  console.log(`Commitment phase: Writing ${schedulingResult.scheduledEvents.length} instances to target calendar...`);
+  for (const event of schedulingResult.scheduledEvents) {
+    await createCalendarEvent(event.name, event.start, event.end);
+  }
 
-  // console.log('Updating tracking indicators in workspace page...');
-  // for (const selection of decisionMatrix.selectedTasks) {
-  //   const matchingRawTask = rawTasks.find(t => t.rawText.toLowerCase().includes(selection.name.toLowerCase()));
-  //   if (matchingRawTask) {
-  //     await markTaskAsScheduled(matchingRawTask.id, matchingRawTask.rawText);
-  //   }
-  // }
+  console.log('Updating tracking indicators in workspace page...');
+  for (const selection of decisionMatrix.selectedTasks) {
+    const matchingRawTask = rawTasks.find(t => t.rawText.toLowerCase().includes(selection.name.toLowerCase()));
+    if (matchingRawTask) {
+      await markTaskAsScheduled(matchingRawTask.id, matchingRawTask.rawText);
+    }
+  }
 
   console.log('--- WEEKLY RUN COMPLETED SUCCESSFULY WITH ZERO ERRORS ---');
 }
