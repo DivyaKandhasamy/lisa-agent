@@ -1,0 +1,22 @@
+{
+  "name": "weekly-planner-mvp",
+  "version": "1.0.0",
+  "description": "Weekly Planner MVP Agent Build",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsc && node dist/index.js"
+  },
+  "dependencies": {
+    "@google/genai": "latest",
+    "@notionhq/client": "^2.0.0",
+    "googleapis": "^126.0.0",
+    "dotenv": "^16.4.5",
+    "luxon": "^3.4.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/luxon": "^3.4.2",
+    "typescript": "^5.3.3"
+  }
+}

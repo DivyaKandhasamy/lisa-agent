@@ -1,0 +1,40 @@
+name: Weekly Scheduler Execution Run
+
+on:
+  schedule:
+    - cron: '0 18 * * 0' # Every Sunday at 18:00 UTC (11:30 PM IST)
+  workflow_dispatch: # Allows manual trigger testing
+
+jobs:
+  run-scheduler:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+
+      - name: Setup Node environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Project Dependencies
+        run: npm ci
+
+      - name: Run Build pipeline and Main Orchestrator
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_PAGE_ID: ${{ secrets.NOTION_PAGE_ID }}
+          NOTION_SCHEDULED_MARKER: '[Scheduled]'
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_CALENDAR_ID: primary
+          WORK_START: "06:00"
+          WORK_END: "22:00"
+          WEEKLY_BUFFER_HOURS: 5
+          MIN_SLOT_MINUTES: 30
+          LEAVE_DAYS: "SAT,SUN"
+          TIMEZONE: "Asia/Kolkata"
+        run: npm run start
