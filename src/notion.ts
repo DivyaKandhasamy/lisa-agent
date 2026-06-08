@@ -17,7 +17,7 @@ export async function fetchRawTasks(): Promise<RawTask[]> {
       else if (block.type === 'numbered_list_item') text = block.numbered_list_item.rich_text.map(t => t.plain_text).join('');
       else if (block.type === 'paragraph') text = block.paragraph.rich_text.map(t => t.plain_text).join('');
       text = text.trim();
-      if (text) {
+      if (text && !text.includes(CONFIG.NOTION_SCHEDULED_MARKER)) {
         tasks.push({ id: block.id, rawText: text });
       }
     }
@@ -26,6 +26,10 @@ export async function fetchRawTasks(): Promise<RawTask[]> {
 }
 
 export async function markTaskAsScheduled(blockId: string, currentText: string): Promise<void> {
+  if (currentText.includes(CONFIG.NOTION_SCHEDULED_MARKER)) {
+    return;
+  }
+
   const updatedText = `${currentText} ${CONFIG.NOTION_SCHEDULED_MARKER}`;
   const block = await notion.blocks.retrieve({ block_id: blockId }) as any;
   const type = block.type;
